@@ -1,0 +1,797 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boy and the Fly | AlphaGen Learning</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root{
+  --purple:#5E48C4;
+  --purpleDark:#4A3AAD;
+  --purpleMid:#7B6ED4;
+  --pale:#EAE7FE;
+  --ghost:#F5F4FF;
+  --yellow:#FFD071;
+  --black:#1A1A1A;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;height:100dvh;display:flex;flex-direction:column;
+  background:var(--ghost);color:var(--black);
+  font-family:Poppins,sans-serif;
+}
+button,select{font-family:inherit;cursor:pointer}
+header{
+  background:var(--purple);color:white;
+  padding:13px 20px;display:flex;
+  justify-content:space-between;align-items:center;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:14px;font-weight:800}
+.logo{
+  background:var(--yellow);color:#222;
+  padding:9px 15px;border-radius:11px;font-size:12px;
+}
+.counter{
+  background:var(--purpleDark);padding:9px 14px;
+  border-radius:10px;font-size:13px;font-weight:800;
+}
+main{flex:1;min-height:0;overflow-y:auto;padding:18px}
+.slide{
+  display:none;width:100%;max-width:1100px;
+  min-height:100%;margin:auto;
+  flex-direction:column;align-items:center;
+  justify-content:center;gap:16px;
+}
+.slide.active{display:flex}
+.title{
+  font-size:clamp(24px,3vw,35px);
+  font-weight:800;text-align:center;margin:0;
+}
+.tag{
+  background:var(--pale);color:var(--purple);
+  padding:7px 15px;border-radius:30px;
+  font-size:12px;font-weight:800;
+}
+.subtitle{font-size:13px;color:#666;text-align:center;margin:0}
+.card{
+  background:white;border:2px solid var(--pale);
+  border-radius:20px;padding:20px;width:100%;
+  box-shadow:0 5px 15px #5e48c410;
+}
+.grid2,.grid4{display:grid;gap:16px;width:100%}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.btn{
+  border:0;border-radius:12px;background:var(--purple);
+  color:white;padding:11px 19px;font-size:13px;
+  font-weight:800;text-decoration:none;display:inline-block;
+}
+.btn:hover{background:var(--purpleDark)}
+.btn-yellow{background:var(--yellow);color:#222}
+.btn-outline{
+  background:white;color:var(--purple);
+  border:2px solid var(--purple);
+}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{
+  display:flex;justify-content:center;align-items:center;
+  gap:10px;flex-wrap:wrap;margin-top:12px;
+}
+.question{font-size:17px;font-weight:800;margin:0 0 14px}
+.choices{display:grid;gap:10px}
+.choice{
+  width:100%;border:2px solid #dedbea;
+  background:#faf9ff;border-radius:13px;
+  padding:13px;font-size:13px;font-weight:700;text-align:center;
+}
+.choice:hover{border-color:var(--purple)}
+.choice.correct{background:#dcfce7;border-color:#16a34a}
+.choice.wrong{background:#fff1f2;border-color:#ef4444}
+.feedback{
+  min-height:23px;margin-top:10px;
+  text-align:center;color:var(--purple);
+  font-size:13px;font-weight:800;
+}
+.step{text-align:center}
+.step-icon{
+  width:90px;height:90px;border-radius:50%;
+  background:var(--ghost);display:grid;place-items:center;
+  font-size:45px;margin:0 auto 12px;
+}
+.step strong{font-size:15px}
+.step p{font-size:12px;color:#555;line-height:1.6}
+.note{
+  background:#f0edff;border:2px solid #d8d1ff;
+  border-radius:13px;padding:12px;color:var(--purple);
+  font-size:12px;font-weight:700;
+}
+.scratch{
+  display:inline-flex;align-items:center;flex-wrap:wrap;
+  gap:5px;padding:9px 12px;border-radius:8px;
+  color:white;font:600 14px Arial,sans-serif;
+  box-shadow:inset 0 -3px #0002;
+}
+.motion{background:#4C97FF}
+.looks{background:#9966FF}
+.control{background:#FFAB19}
+.event{background:#FFBF00}
+.variable{background:#FF8C1A}
+.operator{background:#59C059}
+.custom{background:#FF6680}
+.sound{background:#CF63CF}
+.bubble{
+  background:white;color:#222;border-radius:20px;
+  padding:3px 8px;font-weight:700;
+}
+.blockstack{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.stage{
+  position:relative;width:100%;height:270px;
+  overflow:hidden;border:3px solid #8065d8;
+  border-radius:17px;background:#fff;
+}
+.tabletop{
+  position:absolute;left:0;right:0;bottom:0;
+  height:56px;background:#a96706;
+  border-top:10px solid #583400;
+}
+.boy{
+  position:absolute;bottom:48px;left:23%;
+  width:140px;height:175px;
+  z-index:2;transition:transform .25s;
+}
+.boy-head{
+  position:absolute;width:92px;height:94px;
+  left:23px;top:0;border:5px solid #171717;
+  border-radius:43% 44% 48% 48%;
+  background:#ffcb78;z-index:3;
+}
+.boy-hair{
+  position:absolute;left:17px;top:-6px;
+  width:99px;height:50px;background:#8c510d;
+  border:5px solid #171717;border-radius:55% 45% 30% 20%;
+  transform:rotate(-7deg);z-index:4;
+}
+.boy-eyes{
+  position:absolute;left:22px;top:48px;
+  width:43px;display:flex;justify-content:space-between;
+  z-index:5;
+}
+.eye{
+  display:block;width:13px;height:4px;
+  background:#171717;border-radius:50%;
+}
+.boy.blink .eye{height:1px;transform:translateY(2px)}
+.boy-mouth{
+  position:absolute;left:34px;top:74px;
+  width:27px;height:4px;background:#171717;
+  border-radius:8px;
+}
+.boy-body{
+  position:absolute;bottom:0;left:7px;
+  width:125px;height:100px;
+  background:#ff9800;border:5px solid #171717;
+  border-radius:45% 40% 20% 25%;
+  transform:skewX(-9deg);
+}
+.fly{
+  position:absolute;top:18%;left:65%;
+  font-size:30px;z-index:6;
+  transform:translate(-50%,-50%);
+  transition:left .7s ease-in-out,top .7s ease-in-out;
+}
+.fly.fast{transition:left .25s ease-in-out,top .25s ease-in-out}
+.chess{
+  position:absolute;right:3%;bottom:48px;
+  width:100px;height:53px;
+  border:4px solid #4b2800;
+  background:repeating-conic-gradient(#d8a74d 0% 25%,#72430e 0% 50%) 50%/25px 25px;
+  transform:skewY(-8deg);
+  box-shadow:0 12px 0 #b97708;
+  z-index:2;
+}
+.chess:after{
+  content:"♟ ♟ ♟";
+  position:absolute;top:-27px;left:8px;
+  font-size:22px;color:#111;
+}
+.bubble-text{
+  position:absolute;left:49%;top:15%;
+  padding:8px 12px;border:2px solid #ddd;
+  border-radius:15px;background:white;
+  font-size:12px;font-weight:800;z-index:8;
+}
+.timeline{
+  display:flex;gap:8px;flex-wrap:wrap;
+  justify-content:center;margin-top:14px;
+}
+.timeline-item{
+  padding:10px 13px;border-radius:10px;
+  border:2px solid #dedbea;background:#faf9ff;
+  font-size:12px;font-weight:800;color:#777;
+}
+.timeline-item.active{
+  background:var(--purple);color:white;
+  border-color:var(--purple);
+}
+.timeline-item.done{
+  background:#dcfce7;color:#166534;border-color:#86efac;
+}
+footer{
+  background:white;border-top:1px solid #ddd;
+  display:flex;justify-content:space-between;
+  align-items:center;padding:11px 20px;gap:10px;
+}
+footer select{
+  border:2px solid var(--pale);border-radius:10px;
+  padding:9px;font-size:12px;font-weight:700;
+  color:var(--purple);max-width:210px;
+}
+@media(max-width:750px){
+  .grid2{grid-template-columns:1fr}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:14px}
+  .brand{font-size:12px;flex-wrap:wrap}
+  .step-icon{width:65px;height:65px;font-size:35px}
+  .stage{height:235px}
+  .boy{transform:scale(.75);transform-origin:bottom left}
+  .chess{transform:scale(.8) skewY(-8deg);transform-origin:bottom right}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="brand">
+<div class="logo">ALPHAGEN LEARNING</div>
+<div>Scratch - Game Based Learning</div>
+</div>
+<div class="counter" id="counter">1 / 9</div>
+</header>
+
+<main>
+
+<!-- SLIDE 1 -->
+<section class="slide active" id="slide1">
+<div class="tag">SCRATCH GAME DEVELOPMENT</div>
+<div style="font-size:78px">👦 🪰</div>
+<h1 class="title" style="font-size:43px;color:var(--purple)">
+Boy and the Fly
+</h1>
+<button class="btn btn-yellow" onclick="go(2)">
+Start Adventure <i class="fa-solid fa-arrow-right"></i>
+</button>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide" id="slide2">
+<div class="tag">LET'S PLAY</div>
+<h2 class="title">Watch Boy and the Fly!</h2>
+<div class="card" style="max-width:590px;text-align:center">
+<img
+  src="https://uploads.scratch.mit.edu/get_image/project/534701406_480x360.png"
+  alt="Boy and the Fly Scratch project"
+  style="width:100%;max-width:440px;max-height:290px;object-fit:contain;border-radius:12px"
+  onerror="this.style.display='none';document.getElementById('projectFallback').style.display='block'"
+>
+<div id="projectFallback" style="display:none;font-size:70px;padding:30px">👦 🪰</div>
+<div class="actions">
+<a class="btn" href="https://scratch.mit.edu/projects/534701406/" target="_blank" rel="noopener noreferrer">
+<i class="fa-solid fa-play"></i> Open Scratch Project
+</a>
+</div>
+</div>
+<p class="subtitle">Watch how the characters move and react.</p>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide" id="slide3">
+<div class="tag">WARM-UP</div>
+<h2 class="title">Think Like an Animator!</h2>
+<div class="grid2">
+<div class="card">
+<p class="question">1. How can we make the boy blink?</p>
+<div class="choices">
+<button class="choice" onclick="quiz(this,true,'warm1')">👀 Switch between eye costumes</button>
+<button class="choice" onclick="quiz(this,false,'warm1')">🎨 Change the backdrop</button>
+<button class="choice" onclick="quiz(this,false,'warm1')">📏 Change the boy's size</button>
+</div>
+<div class="feedback" id="warm1"></div>
+</div>
+<div class="card">
+<p class="question">2. How can we make the fly's movement unpredictable?</p>
+<div class="choices">
+<button class="choice" onclick="quiz(this,false,'warm2')">➡️ Always move right</button>
+<button class="choice" onclick="quiz(this,true,'warm2')">🎲 Move to random positions</button>
+<button class="choice" onclick="quiz(this,false,'warm2')">🛑 Stop the fly</button>
+</div>
+<div class="feedback" id="warm2"></div>
+</div>
+</div>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide" id="slide4">
+<div class="tag">GAME DEVELOPMENT PLAN</div>
+<h2 class="title">Let's Build in 4 Steps!</h2>
+<div class="grid4">
+<div class="card step">
+<div class="step-icon">👦</div>
+<strong>Part 1</strong>
+<p>Add the boy, fly and backdrop.</p>
+</div>
+<div class="card step">
+<div class="step-icon">👀</div>
+<strong>Part 2</strong>
+<p>Animate blinking with a custom block.</p>
+</div>
+<div class="card step">
+<div class="step-icon">🪰</div>
+<strong>Part 3</strong>
+<p>Make the fly move randomly.</p>
+</div>
+<div class="card step">
+<div class="step-icon">📢</div>
+<strong>Part 4</strong>
+<p>Connect the story using broadcasts.</p>
+</div>
+</div>
+<button class="btn btn-yellow" onclick="go(5)">
+Let's Build! <i class="fa-solid fa-arrow-right"></i>
+</button>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide" id="slide5">
+<div class="tag">PART 1 • CREATE THE SCENE</div>
+<h2 class="title">Meet the Characters!</h2>
+<div class="grid2">
+<div class="card">
+<div class="stage" id="designStage">
+<div class="tabletop"></div>
+<div class="boy" id="designBoy">
+<div class="boy-body"></div>
+<div class="boy-head"></div>
+<div class="boy-hair"></div>
+<div class="boy-eyes"><span class="eye"></span><span class="eye"></span></div>
+<div class="boy-mouth"></div>
+</div>
+<div class="fly" id="designFly">🪰</div>
+<div class="chess"></div>
+</div>
+<p class="subtitle" style="margin-top:10px">Our Scratch scene</p>
+</div>
+<div class="card">
+<p class="question">Explore the characters!</p>
+<div class="actions">
+<button class="btn" onclick="exploreCharacter('boy')">👦 Boy</button>
+<button class="btn btn-yellow" onclick="exploreCharacter('fly')">🪰 Fly</button>
+<button class="btn btn-outline" onclick="exploreCharacter('scene')">🎬 Scene</button>
+</div>
+<div class="feedback" id="designFeedback">Choose a character.</div>
+<div class="note" style="margin-top:15px">
+Each character can have its own costumes and scripts.
+</div>
+</div>
+</div>
+</section>
+
+<!-- SLIDE 6 -->
+<section class="slide" id="slide6">
+<div class="tag">PART 2 • CUSTOM BLOCKS</div>
+<h2 class="title">Make the Boy Blink!</h2>
+<div class="grid2">
+<div class="card">
+<div class="stage" style="height:240px">
+<div class="tabletop"></div>
+<div class="boy" id="blinkBoy" style="left:36%">
+<div class="boy-body"></div>
+<div class="boy-head"></div>
+<div class="boy-hair"></div>
+<div class="boy-eyes"><span class="eye"></span><span class="eye"></span></div>
+<div class="boy-mouth"></div>
+</div>
+</div>
+<div class="actions">
+<button class="btn btn-yellow" id="blinkButton" onclick="blinkBoy()">👀 Run Blink</button>
+</div>
+<div class="feedback" id="blinkFeedback">Click to see the boy blink.</div>
+</div>
+<div class="card">
+<p class="question">What does the custom block do?</p>
+
+<div class="actions" style="margin:20px 0">
+<a class="btn btn-outline" href="https://scratchconceptfunction.vercel.app/" target="_blank">
+<i class="fa-solid fa-rotate-left"></i> Revise Functions
+</a>
+</div>
+
+<div class="choices" style="margin-top:16px">
+<button class="choice" onclick="quiz(this,false,'blinkQuiz')">Moves the boy across the stage</button>
+<button class="choice" onclick="quiz(this,true,'blinkQuiz')">Repeats the blinking animation</button>
+<button class="choice" onclick="quiz(this,false,'blinkQuiz')">Changes the background colour</button>
+</div>
+<div class="feedback" id="blinkQuiz"></div>
+</div>
+</div>
+</section>
+
+<!-- SLIDE 7 -->
+<section class="slide" id="slide7">
+<div class="tag">PART 3 • RANDOM MOVEMENT</div>
+<h2 class="title">Make the Fly Move!</h2>
+<div class="grid2">
+<div class="card">
+<div class="stage" id="flyStage">
+<div class="tabletop"></div>
+<div class="boy" style="left:14%">
+<div class="boy-body"></div>
+<div class="boy-head"></div>
+<div class="boy-hair"></div>
+<div class="boy-eyes"><span class="eye"></span><span class="eye"></span></div>
+<div class="boy-mouth"></div>
+</div>
+<div class="fly" id="movingFly">🪰</div>
+</div>
+<div class="actions">
+<button class="btn btn-yellow" onclick="moveFly()">🎲 Random Position</button>
+<button class="btn btn-outline" id="autoFlyButton" onclick="toggleAutoFly()">▶ Auto Move</button>
+</div>
+<div class="feedback" id="flyFeedback">Make the fly move around!</div>
+</div>
+<div class="card">
+<p class="question">Which block makes the fly move somewhere unpredictable?</p>
+<div class="choices">
+<button class="choice" onclick="quiz(this,false,'flyQuiz')">
+<span class="scratch motion">move <span class="bubble">10</span> steps</span>
+</button>
+<button class="choice" onclick="quiz(this,true,'flyQuiz')">
+<span class="scratch motion">glide <span class="bubble">1</span> secs to <span class="bubble">random position ▼</span></span>
+</button>
+<button class="choice" onclick="quiz(this,false,'flyQuiz')">
+<span class="scratch motion">go to x: <span class="bubble">0</span> y: <span class="bubble">0</span></span>
+</button>
+</div>
+<div class="feedback" id="flyQuiz"></div>
+<div class="note" style="margin-top:12px">
+The fly's script also changes costumes and turns by random angles.
+</div>
+
+<div class="actions">
+<a class="btn btn-outline" href="https://scratchconceptmotion.vercel.app/" target="_blank">
+<i class="fa-solid fa-rotate-left"></i> Revise Movements
+</a>
+<a class="btn btn-outline" href="https://scratchconceptcoordinates.vercel.app/" target="_blank">
+<i class="fa-solid fa-rotate-left"></i> Revise Coordinates
+</a>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- SLIDE 8 -->
+<section class="slide" id="slide8">
+<div class="tag">PART 4 • BROADCAST & RECEIVE</div>
+<h2 class="title">How Do the Sprites Communicate?</h2>
+<div class="grid2">
+<div class="card">
+<div class="stage" id="storyStage">
+<div class="tabletop"></div>
+<div class="boy" id="storyBoy" style="left:22%">
+<div class="boy-body"></div>
+<div class="boy-head"></div>
+<div class="boy-hair"></div>
+<div class="boy-eyes"><span class="eye"></span><span class="eye"></span></div>
+<div class="boy-mouth"></div>
+</div>
+<div class="fly" id="storyFly">🪰</div>
+<div class="chess"></div>
+<div class="bubble-text" id="storyBubble">Ready?</div>
+</div>
+<div class="timeline">
+<div class="timeline-item" id="stepWait">WAIT</div>
+<div class="timeline-item" id="stepBoom">BOOM</div>
+<div class="timeline-item" id="stepBeep">BEEP</div>
+<div class="timeline-item" id="stepEnd">END</div>
+</div>
+<div class="actions">
+<button class="btn btn-yellow" id="storyButton" onclick="runStory()">▶ Run Story</button>
+<button class="btn btn-outline" onclick="resetStory()">↺ Reset</button>
+</div>
+<div class="feedback" id="storyFeedback">Watch how each message starts the next action.</div>
+</div>
+<div class="card">
+<p class="question">Which message comes after BOOM?</p>
+<div class="choices">
+<button class="choice" onclick="quiz(this,false,'broadcastQuiz')">END</button>
+<button class="choice" onclick="quiz(this,false,'broadcastQuiz')">WAIT</button>
+<button class="choice" onclick="quiz(this,true,'broadcastQuiz')">BEEP</button>
+</div>
+<div class="feedback" id="broadcastQuiz"></div>
+
+<div class="actions" style="margin-top:20px">
+<a class="btn btn-outline" href="https://scratchconceptbroadcastandreceive.vercel.app/" target="_blank">
+<i class="fa-solid fa-rotate-left"></i> Revise Broadcast & Receive
+</a>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- SLIDE 9 -->
+<section class="slide" id="slide9">
+<div class="tag">FINAL CHALLENGE</div>
+<h2 class="title">Ready to Finish?</h2>
+<div class="grid2">
+<div class="card">
+<p class="question">Which block helps us reuse the boy's blinking animation?</p>
+<div class="choices">
+<button class="choice" onclick="quiz(this,false,'finalQuiz1')">
+<span class="scratch motion">move <span class="bubble">10</span> steps</span>
+</button>
+<button class="choice" onclick="quiz(this,true,'finalQuiz1')">
+<span class="scratch custom">Blink</span>
+</button>
+<button class="choice" onclick="quiz(this,false,'finalQuiz1')">
+<span class="scratch looks">hide</span>
+</button>
+</div>
+<div class="feedback" id="finalQuiz1"></div>
+</div>
+<div class="card">
+<p class="question">What happens when a sprite receives a broadcast?</p>
+<div class="choices">
+<button class="choice" onclick="quiz(this,true,'finalQuiz2')">Its matching script starts running</button>
+<button class="choice" onclick="quiz(this,false,'finalQuiz2')">All sprites disappear automatically</button>
+<button class="choice" onclick="quiz(this,false,'finalQuiz2')">The project always stops</button>
+</div>
+<div class="feedback" id="finalQuiz2"></div>
+</div>
+</div>
+<button class="btn btn-yellow" onclick="finishLesson()">
+<i class="fa-solid fa-trophy"></i> Finish Lesson
+</button>
+<div class="feedback" id="finishFeedback"></div>
+</section>
+
+</main>
+
+<footer>
+<button class="btn btn-outline" id="prevBtn" onclick="go(current-1)">
+<i class="fa-solid fa-arrow-left"></i> Previous
+</button>
+<select id="slideSelect" onchange="go(Number(this.value))">
+<option value="1">1. Welcome</option>
+<option value="2">2. Watch Game</option>
+<option value="3">3. Warm-Up</option>
+<option value="4">4. Game Plan</option>
+<option value="5">5. Characters</option>
+<option value="6">6. Blink Animation</option>
+<option value="7">7. Fly Movement</option>
+<option value="8">8. Broadcast</option>
+<option value="9">9. Final Challenge</option>
+</select>
+<button class="btn" id="nextBtn" onclick="go(current+1)">
+Next <i class="fa-solid fa-arrow-right"></i>
+</button>
+</footer>
+
+<script>
+let current=1;
+let autoFly=null;
+let blinkBusy=false;
+let storyBusy=false;
+let storyTimers=[];
+
+function go(n){
+ if(n<1||n>9)return;
+ if(n!==7)stopAutoFly();
+ if(n!==8)resetStory();
+ current=n;
+ document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+ document.getElementById('slide'+n).classList.add('active');
+ document.getElementById('counter').textContent=n+' / 9';
+ document.getElementById('slideSelect').value=n;
+ document.getElementById('prevBtn').style.visibility=n===1?'hidden':'visible';
+ document.getElementById('nextBtn').style.visibility=n===9?'hidden':'visible';
+ document.querySelector('main').scrollTop=0;
+}
+
+function celebrate(big=false){
+ if(typeof confetti==='function'){
+  confetti({
+   particleCount:big?180:75,
+   spread:big?110:65,
+   colors:['#5E48C4','#FFD071','#22c55e','#38bdf8']
+  });
+ }
+}
+
+function quiz(btn,correct,id){
+ btn.parentElement.querySelectorAll('.choice').forEach(b=>{
+  b.classList.remove('correct','wrong');
+ });
+ btn.classList.add(correct?'correct':'wrong');
+ document.getElementById(id).textContent=correct?'Correct!':'Try again!';
+ if(correct)celebrate();
+}
+
+function exploreCharacter(type){
+ const feedback=document.getElementById('designFeedback');
+ const fly=document.getElementById('designFly');
+ const boy=document.getElementById('designBoy');
+
+ if(type==='boy'){
+  feedback.textContent='The boy uses costumes to blink!';
+  boy.classList.add('blink');
+  setTimeout(()=>boy.classList.remove('blink'),350);
+ }else if(type==='fly'){
+  feedback.textContent='The fly moves and changes costumes!';
+  fly.style.left=(45+Math.random()*35)+'%';
+  fly.style.top=(12+Math.random()*35)+'%';
+ }else{
+  feedback.textContent='The backdrop and sprites create the story!';
+  fly.style.left='65%';
+  fly.style.top='18%';
+  boy.classList.remove('blink');
+ }
+}
+
+function wait(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+async function blinkBoy(){
+ if(blinkBusy)return;
+ blinkBusy=true;
+ const boy=document.getElementById('blinkBoy');
+ const button=document.getElementById('blinkButton');
+ const feedback=document.getElementById('blinkFeedback');
+ button.disabled=true;
+ feedback.textContent='Running the Blink custom block...';
+
+ for(let i=0;i<3;i++){
+  boy.classList.add('blink');
+  await wait(400);
+  boy.classList.remove('blink');
+  await wait(300);
+ }
+ feedback.textContent='Blink animation complete!';
+ button.disabled=false;
+ blinkBusy=false;
+ celebrate();
+}
+
+function moveFly(){
+ const fly=document.getElementById('movingFly');
+ fly.style.left=(20+Math.random()*65)+'%';
+ fly.style.top=(10+Math.random()*55)+'%';
+ fly.style.transform='translate(-50%,-50%) rotate('+
+  (Math.random()*48-24)+'deg)';
+ document.getElementById('flyFeedback').textContent=
+  'The fly glides to a random position!';
+}
+
+function toggleAutoFly(){
+ if(autoFly){
+  stopAutoFly();
+ }else{
+  moveFly();
+  autoFly=setInterval(moveFly,900);
+  document.getElementById('autoFlyButton').textContent='■ Stop';
+ }
+}
+
+function stopAutoFly(){
+ if(autoFly){
+  clearInterval(autoFly);
+  autoFly=null;
+ }
+ const button=document.getElementById('autoFlyButton');
+ if(button)button.textContent='▶ Auto Move';
+}
+
+function clearStoryTimers(){
+ storyTimers.forEach(clearTimeout);
+ storyTimers=[];
+}
+
+function setStoryStep(name){
+ const names=['Wait','Boom','Beep','End'];
+ names.forEach(item=>{
+  const element=document.getElementById('step'+item);
+  element.classList.remove('active','done');
+  const index=names.indexOf(item);
+  const currentIndex=names.indexOf(name);
+  if(index<currentIndex)element.classList.add('done');
+  if(index===currentIndex)element.classList.add('active');
+ });
+}
+
+function storyAfter(ms,fn){
+ const timer=setTimeout(fn,ms);
+ storyTimers.push(timer);
+}
+
+function runStory(){
+ if(storyBusy)return;
+ storyBusy=true;
+ document.getElementById('storyButton').disabled=true;
+ const fly=document.getElementById('storyFly');
+ const boy=document.getElementById('storyBoy');
+ const bubble=document.getElementById('storyBubble');
+ const feedback=document.getElementById('storyFeedback');
+
+ setStoryStep('Wait');
+ bubble.textContent='WAIT';
+ feedback.textContent='WAIT message: the animation continues.';
+ fly.style.left='58%';
+ fly.style.top='26%';
+
+ storyAfter(1100,()=>{
+  setStoryStep('Boom');
+  bubble.textContent='BOOM!';
+  feedback.textContent='BOOM message: visual and sound effects start.';
+  fly.style.transform='translate(-50%,-50%) scale(1.8)';
+  boy.classList.add('blink');
+ });
+
+ storyAfter(2300,()=>{
+  setStoryStep('Beep');
+  bubble.textContent='BEEP!';
+  feedback.textContent='BEEP message: another sprite responds.';
+  fly.style.transform='translate(-50%,-50%) scale(1)';
+  fly.style.left='73%';
+  boy.classList.remove('blink');
+ });
+
+ storyAfter(3400,()=>{
+  setStoryStep('End');
+  bubble.textContent='THE END';
+  feedback.textContent='END message: the story finishes!';
+  celebrate();
+  storyBusy=false;
+  document.getElementById('storyButton').disabled=false;
+ });
+}
+
+function resetStory(){
+ clearStoryTimers();
+ storyBusy=false;
+ const button=document.getElementById('storyButton');
+ if(button)button.disabled=false;
+ const fly=document.getElementById('storyFly');
+ const boy=document.getElementById('storyBoy');
+ if(fly){
+  fly.style.left='65%';
+  fly.style.top='18%';
+  fly.style.transform='translate(-50%,-50%)';
+ }
+ if(boy)boy.classList.remove('blink');
+ const bubble=document.getElementById('storyBubble');
+ if(bubble)bubble.textContent='Ready?';
+ ['Wait','Boom','Beep','End'].forEach(name=>{
+  const el=document.getElementById('step'+name);
+  if(el)el.classList.remove('active','done');
+ });
+ const feedback=document.getElementById('storyFeedback');
+ if(feedback)feedback.textContent='Watch how each message starts the next action.';
+}
+
+function finishLesson(){
+ document.getElementById('finishFeedback').textContent='Lesson Complete!';
+ celebrate(true);
+}
+
+go(1);
+</script>
+</body>
+</html>
